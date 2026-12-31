@@ -10,6 +10,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.confirmVerified
 import io.mockk.impl.annotations.MockK
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -24,11 +25,12 @@ class StockRepositoryImplTest {
     private lateinit var remoteDataSource: StockRemoteDataSource
 
     private lateinit var repository: StockRepositoryImpl
+    private val ioDispatcher = StandardTestDispatcher()
 
     @Before
     fun setUp() {
         MockKAnnotations.init(this)
-        repository = StockRepositoryImpl(remoteDataSource)
+        repository = StockRepositoryImpl(remoteDataSource, ioDispatcher)
     }
 
     @After
@@ -37,7 +39,7 @@ class StockRepositoryImplTest {
     }
 
     @Test
-    fun getStocks_success() = runTest {
+    fun getStocks_success() = runTest(ioDispatcher) {
         coEvery { remoteDataSource.getDailyTrading() } returns listOf(
             DailyTradingDto(code = "0050", name = "ETF", date = "1151229", closingPrice = "90.80", tradeVolume = "1000"),
             DailyTradingDto(code = "2330", name = "TSMC", date = "1151229", change = "-2.50"),
@@ -63,7 +65,7 @@ class StockRepositoryImplTest {
     }
 
     @Test
-    fun getStocks_blankValues() = runTest {
+    fun getStocks_blankValues() = runTest(ioDispatcher) {
         coEvery { remoteDataSource.getDailyTrading() } returns listOf(
             DailyTradingDto(code = null),
             DailyTradingDto(code = " "),
@@ -82,7 +84,7 @@ class StockRepositoryImplTest {
     }
 
     @Test
-    fun getStocks_differentDates() = runTest {
+    fun getStocks_differentDates() = runTest(ioDispatcher) {
         coEvery { remoteDataSource.getDailyTrading() } returns listOf(
             DailyTradingDto(code = "0050", date = "1151229"),
             DailyTradingDto(code = "2330", date = "1151229"),
@@ -99,7 +101,7 @@ class StockRepositoryImplTest {
     }
 
     @Test
-    fun getStocks_empty() = runTest {
+    fun getStocks_empty() = runTest(ioDispatcher) {
         coEvery { remoteDataSource.getDailyTrading() } returns emptyList()
         coEvery { remoteDataSource.getMonthlyAverages() } returns emptyList()
 
@@ -109,7 +111,7 @@ class StockRepositoryImplTest {
     }
 
     @Test
-    fun getStocks_failure() = runTest {
+    fun getStocks_failure() = runTest(ioDispatcher) {
         val expected = IOException("No connection")
         coEvery { remoteDataSource.getDailyTrading() } throws expected
         coEvery { remoteDataSource.getMonthlyAverages() } returns emptyList()
@@ -121,7 +123,7 @@ class StockRepositoryImplTest {
     }
 
     @Test
-    fun getStocks_monthlyAveragesFailure() = runTest {
+    fun getStocks_monthlyAveragesFailure() = runTest(ioDispatcher) {
         coEvery { remoteDataSource.getDailyTrading() } returns listOf(
             DailyTradingDto(code = "0050", date = "1151229", closingPrice = "90.80"),
         )
@@ -138,7 +140,7 @@ class StockRepositoryImplTest {
     }
 
     @Test
-    fun getValuation_success() = runTest {
+    fun getValuation_success() = runTest(ioDispatcher) {
         coEvery { remoteDataSource.getValuations() } returns listOf(
             ValuationDto(code = "1101", date = "1151229", peRatio = "10"),
             ValuationDto(code = "2330", date = "1151229", peRatio = "25.00", dividendYield = "2.50", pbRatio = "--"),
@@ -155,7 +157,7 @@ class StockRepositoryImplTest {
     }
 
     @Test
-    fun getValuation_missing() = runTest {
+    fun getValuation_missing() = runTest(ioDispatcher) {
         coEvery { remoteDataSource.getValuations() } returns listOf(ValuationDto(code = "1101"))
 
         val result = repository.getValuation("0050")
@@ -165,7 +167,7 @@ class StockRepositoryImplTest {
     }
 
     @Test
-    fun getValuation_failure() = runTest {
+    fun getValuation_failure() = runTest(ioDispatcher) {
         val expected = IOException("No connection")
         coEvery { remoteDataSource.getValuations() } throws expected
 

@@ -9,16 +9,17 @@ import com.tsaiting.stocktracker.domain.model.Stock
 import com.tsaiting.stocktracker.domain.model.StockValuation
 import com.tsaiting.stocktracker.domain.repository.StockRepository
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 
 class StockRepositoryImpl(
     private val remoteDataSource: StockRemoteDataSource,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : StockRepository {
     override suspend fun getStocks(): Result<List<Stock>> = runCatching {
-        coroutineScope {
+        withContext(ioDispatcher) {
             val dailyTrading = async { remoteDataSource.getDailyTrading() }
             val monthlyAverages = async {
                 try {
@@ -32,18 +33,15 @@ class StockRepositoryImpl(
             val tradingData = dailyTrading.await()
             val averageData = monthlyAverages.await()
 
-            withContext(Dispatchers.Default) {
-                toStocks(tradingData, averageData)
-            }
+            toStocks(tradingData, averageData)
         }
     }.onFailure {
         if (it is CancellationException) throw it
     }
 
     override suspend fun getValuation(code: String): Result<StockValuation?> = runCatching {
-        val valuations = remoteDataSource.getValuations()
-
-        withContext(Dispatchers.Default) {
+        withContext(ioDispatcher) {
+            val valuations = remoteDataSource.getValuations()
             valuations.firstOrNull { it.code == code }?.let { toValuation(it) }
         }
     }.onFailure {
