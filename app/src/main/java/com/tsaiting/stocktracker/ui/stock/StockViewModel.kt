@@ -3,7 +3,7 @@ package com.tsaiting.stocktracker.ui.stock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tsaiting.stocktracker.domain.model.Stock
-import com.tsaiting.stocktracker.domain.model.StockSortField
+import com.tsaiting.stocktracker.domain.model.StockSort
 import com.tsaiting.stocktracker.domain.repository.StockRepository
 import com.tsaiting.stocktracker.domain.usecase.GetSortedStocksUseCase
 import kotlinx.coroutines.Job
@@ -27,6 +27,7 @@ class StockViewModel(
 
     private var loadJob: Job? = null
     private var valuationJob: Job? = null
+    private var pendingSortChange = false
 
     init {
         loadStocks()
@@ -41,13 +42,38 @@ class StockViewModel(
                     _uiState.update { it.copy(dataState = DataState.Error(error)) }
                 }
                 .collect { stocks ->
-                    _uiState.update { it.copy(stocks = stocks, dataState = DataState.Success) }
+                    val items = stocks.map { it.toStockItemUiModel() }
+                    val scrollToTop = pendingSortChange
+                    pendingSortChange = false
+                    _uiState.update {
+                        it.copy(
+                            stocks = items,
+                            dataState = DataState.Success,
+                            scrollToTop = it.scrollToTop || scrollToTop,
+                        )
+                    }
                 }
         }
     }
 
-    fun changeSort(field: StockSortField) {
-        getSortedStocksUseCase.changeSort(field)
+    fun changeSort(sort: StockSort) {
+        if (sort == _uiState.value.sort) return
+        pendingSortChange = true
+        _uiState.update { it.copy(sort = sort) }
+        getSortedStocksUseCase.changeSort(sort)
+    }
+
+    fun consumeScrollToTop(stocks: List<StockItemUiModel>): Boolean {
+        val state = _uiState.value
+        if (!state.scrollToTop || state.stocks !== stocks) return false
+        _uiState.update { it.copy(scrollToTop = false) }
+        return true
+    }
+
+    fun showSort() {
+        viewModelScope.launch {
+            _uiEvents.emit(StockUiEvent.SortBottomSheetVisible)
+        }
     }
 
     fun loadValuation(stock: Stock) {

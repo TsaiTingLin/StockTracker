@@ -1,3 +1,32 @@
 <resources>
     <string name="app_name">StockTracker</string>
+    <string name="stock_brand">STOCK TRACKER</string>
+    <string name="stock_title">上市股票</string>
+    <string name="stock_sort">排序</string>
+    <string name="stock_sort_title">股票代號排序</string>
+    <string name="stock_sort_descending">依股票代號降序</string>
+    <string name="stock_sort_ascending">依股票代號升序</string>
+    <string name="stock_count">%1$s 檔</string>
+    <string name="stock_trading_date">%1$s 日成交資訊</string>
+    <string name="stock_date_unavailable">交易日期 —</string>
+    <string name="stock_closing_price">收盤價</string>
+    <string name="stock_change">漲跌價差</string>
+    <string name="stock_opening_price">開盤價</string>
+    <string name="stock_highest_price">最高價</string>
+    <string name="stock_lowest_price">最低價</string>
+    <string name="stock_monthly_average">月平均價</string>
+    <string name="stock_trade_volume">成交股數</string>
+    <string name="stock_transactions">成交筆數</string>
+    <string name="stock_trade_value">成交金額（元）</string>
+    <string name="stock_valuation">股票估值</string>
+    <string name="stock_valuation_title">%1$s %2$s</string>
+    <string name="stock_pe_ratio">本益比（倍）</string>
+    <string name="stock_dividend_yield">殖利率（%）</string>
+    <string name="stock_pb_ratio">股價淨值比（倍）</string>
+    <string name="stock_missing">—</string>
+    <string name="stock_close">關閉</string>
+    <string name="stock_loading">正在取得股票資料…</string>
+    <string name="stock_error">目前無法顯示資料</string>
+    <string name="stock_empty">目前沒有股票資料</string>
+    <string name="stock_open_valuation">查看 %1$s %2$s 的股票估值</string>
 </resources>

@@ -37,4 +37,8 @@ class GetSortedStocksUseCase(
             }
         }
     }
+
+    fun changeSort(sort: StockSort) {
+        this.sort.value = sort
+    }
 }

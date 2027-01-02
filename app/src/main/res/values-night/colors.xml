@@ -1,0 +1,15 @@
+<resources>
+    <color name="background">#101820</color>
+    <color name="surface">#1B2835</color>
+    <color name="dialog_background">#233445</color>
+    <color name="text_primary">#E5EDF5</color>
+    <color name="text_secondary">#A7B8C7</color>
+    <color name="accent">#A7D4EC</color>
+    <color name="on_accent">#102C3C</color>
+    <color name="selection">#294759</color>
+    <color name="price_up">#FF8290</color>
+    <color name="price_down">#67D6A5</color>
+    <color name="text_missing">#A7B8C7</color>
+    <color name="price_flat">#E5EDF5</color>
+    <color name="divider">#35495A</color>
+</resources>
